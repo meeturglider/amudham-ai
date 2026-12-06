@@ -38,7 +38,13 @@ separation of measured and estimated values. There is no backend yet.
 
 - Data is lost if the phone is lost and no device backup exists. Backup, export and
   sync are open decisions for a later milestone.
-- `completeUnlessOpen` may need revisiting once background work (such as reminders)
-  needs to read the store while the device is locked.
+- With `completeUnlessOpen`, an existing store cannot be opened while the device is
+  locked. If the app is launched in the background while locked, opening fails and the
+  user sees "Can't open your records" until they relaunch. Milestone 1 does no
+  background work, so this does not happen yet.
+  **Decision (2026-12-06):** keep `completeUnlessOpen` for its stronger protection.
+  **Revisit in the medication milestone**, before reminders or any other background
+  work, by adding retry-on-unlock (`protectedDataDidBecomeAvailable`). The fallback is
+  `completeUntilFirstUserAuthentication`.
 - Household units (cup, bowl …) are stored as entered. Converting them to grams depends on
   the Phase 3 reference dataset.
