@@ -5,10 +5,12 @@ See [docs/PRODUCT.md](docs/PRODUCT.md) for requirements and [AGENTS.md](AGENTS.m
 
 ## Status
 
-**Milestone 1: foundation and manual meal logging.**
+**Milestone 2: glucose tracking** (builds on milestone 1, manual meal logging).
 
-- Tabs: Today, History, Settings.
+- Tabs: Today, Glucose, History, Settings.
 - Add, edit and delete meals with a meal type, a date and time, and food items (name, amount, unit).
+- Add, edit and delete glucose readings in mg/dL or mmol/L, with a category, a time and notes.
+  The Glucose tab shows a 7/30/90-day trend chart. Today shows the day's readings and meals.
 - Data is stored on the device with SwiftData and works fully offline.
 - Nutrition totals show "Not available yet" until the nutrition engine (Phase 3) is built.
 

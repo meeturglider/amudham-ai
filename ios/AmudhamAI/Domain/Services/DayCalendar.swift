@@ -12,6 +12,22 @@ enum DayCalendar {
         return DateInterval(start: start, duration: 24 * 60 * 60)
     }
 
+    /// The default time for a new record added on `day`: now for today. For another
+    /// day, the current time of day on that date, but never later than now.
+    static func defaultEntryDate(on day: Date, now: Date = .now, calendar: Calendar = .current) -> Date {
+        if calendar.isDate(day, inSameDayAs: now) {
+            return now
+        }
+        let time = calendar.dateComponents([.hour, .minute], from: now)
+        let date = calendar.date(
+            bySettingHour: time.hour ?? 12,
+            minute: time.minute ?? 0,
+            second: 0,
+            of: day
+        ) ?? day
+        return min(date, now)
+    }
+
     /// The number of records on each day, newest day first.
     static func daySummaries(for dates: [Date], calendar: Calendar = .current) -> [DaySummary] {
         var counts: [Date: Int] = [:]
@@ -22,6 +38,30 @@ enum DayCalendar {
             .map { DaySummary(day: $0.key, count: $0.value) }
             .sorted { $0.day > $1.day }
     }
+}
+
+extension DayCalendar {
+    /// Groups records by calendar day: newest day first, and newest record first within a day.
+    static func groupedByDay<Element>(
+        _ elements: [Element],
+        date: (Element) -> Date,
+        calendar: Calendar = .current
+    ) -> [DayGroup<Element>] {
+        Dictionary(grouping: elements) { calendar.startOfDay(for: date($0)) }
+            .map { day, items in
+                DayGroup(day: day, elements: items.sorted { date($0) > date($1) })
+            }
+            .sorted { $0.day > $1.day }
+    }
+}
+
+/// The records of one calendar day.
+struct DayGroup<Element>: Identifiable {
+    /// Start of the day.
+    var day: Date
+    var elements: [Element]
+
+    var id: Date { day }
 }
 
 /// One calendar day and the number of records on it.

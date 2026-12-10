@@ -5,6 +5,8 @@ struct RootTabView: View {
         TabView {
             TodayView()
                 .tabItem { Label("Today", systemImage: "sun.max") }
+            GlucoseView()
+                .tabItem { Label("Glucose", systemImage: "drop") }
             HistoryView()
                 .tabItem { Label("History", systemImage: "calendar") }
             SettingsView()

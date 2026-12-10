@@ -11,8 +11,14 @@ import SwiftData
 enum PersistenceController {
     static let storeFileName = "AmudhamAI.store"
 
-    static func makeContainer(inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV1.self)
+    /// The newest schema version. Keep in step with `AmudhamMigrationPlan.schemas`.
+    static var currentSchema: any VersionedSchema.Type { SchemaV2.self }
+
+    /// - Parameters:
+    ///   - inMemory: use a temporary in-memory store (tests and previews).
+    ///   - storeURL: an on-disk location other than the default (tests only).
+    static func makeContainer(inMemory: Bool = false, storeURL customURL: URL? = nil) throws -> ModelContainer {
+        let schema = Schema(versionedSchema: currentSchema)
         let configuration: ModelConfiguration
         if inMemory {
             configuration = ModelConfiguration(
@@ -23,7 +29,7 @@ enum PersistenceController {
         } else {
             configuration = ModelConfiguration(
                 schema: schema,
-                url: try storeURL(),
+                url: try customURL ?? storeURL(),
                 cloudKitDatabase: .none
             )
         }

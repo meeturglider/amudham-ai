@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     #endif
 
+    @AppStorage(AppSettings.glucoseDisplayUnitKey) private var glucoseUnit: GlucoseUnit = AppSettings.defaultGlucoseUnit
+
     private var appVersion: String {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "–"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "–"
@@ -15,6 +17,18 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Picker("Glucose unit", selection: $glucoseUnit) {
+                        ForEach(GlucoseUnit.allCases) { unit in
+                            Text(unit.symbol).tag(unit)
+                        }
+                    }
+                } header: {
+                    Text("Glucose")
+                } footer: {
+                    Text("Readings are shown in this unit. Each reading keeps the unit it was entered in.")
+                }
+
                 Section("Your data") {
                     Text("Everything you record is stored on this iPhone. AmudhamAI has no account and doesn't send your records to any server.")
                 }
